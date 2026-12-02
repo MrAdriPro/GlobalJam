@@ -1354,6 +1354,14 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9183026463567358720, guid: 6d25b4bd876674341af8cfe61228329d, type: 3}
+      propertyPath: m_text
+      value: MASKEDHELL
+      objectReference: {fileID: 0}
+    - target: {fileID: 9183026463567358720, guid: 6d25b4bd876674341af8cfe61228329d, type: 3}
+      propertyPath: m_fontSize
+      value: 116.2
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
