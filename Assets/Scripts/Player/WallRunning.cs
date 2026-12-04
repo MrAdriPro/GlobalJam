@@ -68,14 +68,14 @@ public class WallRunning : MonoBehaviour
 
     private void CheckForWall()
     {
-        wallRight = Physics.Raycast(transform.position, orientation.right, out rightWallHit, wallCheckDistance, wallMask);
-        wallLeft = Physics.Raycast(transform.position, -orientation.right, out leftWallHit, wallCheckDistance, wallMask);
+        wallRight = Physics.Raycast(transform.position, orientation.right, out rightWallHit, wallCheckDistance, wallMask, QueryTriggerInteraction.Ignore);
+        wallLeft = Physics.Raycast(transform.position, -orientation.right, out leftWallHit, wallCheckDistance, wallMask, QueryTriggerInteraction.Ignore);
 
     }
 
     private bool AboveGround()
     {
-        return !Physics.Raycast(transform.position, Vector3.down, minJumpHeight, groundMask);
+        return !Physics.Raycast(transform.position, Vector3.down, minJumpHeight, groundMask, QueryTriggerInteraction.Ignore);
     }
 
     private void StateMachine() 

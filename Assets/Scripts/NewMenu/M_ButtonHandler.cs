@@ -234,7 +234,9 @@ public class M_ButtonHandler : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (!this.GetComponent<Button>().interactable) return;
+        //Sliders y toggles tambien usan este script pero no tienen Button
+        Button button = GetComponent<Button>();
+        if (button && !button.interactable) return;
 
         if (childText) childText.color = b_Settings.noHoverColor;
         if (childImage) childImage.color = b_Settings.noHoverColor;

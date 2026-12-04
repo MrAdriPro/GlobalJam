@@ -6,9 +6,14 @@ public class ProjectileAddon : MonoBehaviour
     public Weapons weapon;
 
     public GameObject playerBody;
+
+    //Se guarda al disparar porque si el que dispara muere y reaparece antes de que explote, playerBody ya no existe
+    private int _ownerIndex = -1;
+
     private void Start()
     {
         rb = GetComponent<Rigidbody>();
+        if (playerBody) _ownerIndex = playerBody.GetComponent<HealthManager>().playerIndex;
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -33,7 +38,7 @@ public class ProjectileAddon : MonoBehaviour
                     if (rb == null) continue;
 
                     rb.AddExplosionForce(weapon._explosionForce, transform.position, weapon._explosionRadius);
-                    if (health != null && health.playerIndex != playerBody.GetComponent<HealthManager>().playerIndex)
+                    if (health != null && health.playerIndex != _ownerIndex)
                     {
                         health.TakeDamage(weapon.damage, true);
                     }

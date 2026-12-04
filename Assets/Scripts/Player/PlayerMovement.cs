@@ -96,7 +96,7 @@ public class PlayerMovement : MonoBehaviour
         if (healthManager.isDead || !playerInputSelector.selectedInput || GameObject.FindAnyObjectByType<PauseMenu>().isPaused
             || GameObject.FindAnyObjectByType<LeaderboardManager>().endGame || !GameObject.FindAnyObjectByType<PlayerSpawner>().player2Spawned) return;
 
-        isGrounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, groundMask);
+        isGrounded = Physics.Raycast(transform.position, Vector3.down, playerHeight * 0.5f + 0.2f, groundMask, QueryTriggerInteraction.Ignore);
 
         if (didJump && isGrounded) 
         {
@@ -326,7 +326,7 @@ public class PlayerMovement : MonoBehaviour
 
     public bool OnSlope() 
     {
-        if (Physics.Raycast(transform.position, Vector3.down, out slopeHit, playerHeight * 0.5f + 0.3f)) 
+        if (Physics.Raycast(transform.position, Vector3.down, out slopeHit, playerHeight * 0.5f + 0.3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) 
         {
             float angle = Vector3.Angle(Vector3.up, slopeHit.normal);
             return angle < maxSlopeAngle && angle != 0;

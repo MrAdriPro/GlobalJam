@@ -567,6 +567,10 @@ public class P_Footsteps : MonoBehaviour
 
     private AudioClip PlayRandomFootstep(AudioClip[] footsteps)
     {
+        //Con 0 sonidos daba error y con 1 se quedaba en un bucle infinito (se congelaba Unity)
+        if (footsteps == null || footsteps.Length == 0) return null;
+        if (footsteps.Length == 1) return footsteps[0];
+
         int index;
         while (true)
         {

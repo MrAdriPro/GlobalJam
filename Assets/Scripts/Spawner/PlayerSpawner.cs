@@ -84,7 +84,12 @@ public class PlayerSpawner : MonoBehaviour
 
     public void Spawn(int index)
     {
-        SpawnPlayerStart(index);
+        GameObject player = SpawnPlayerStart(index);
+
+        //Si hay un nerfeo activo el jugador nuevo tambien lo tiene
+        EnvironmentNerfs nerfs = FindAnyObjectByType<EnvironmentNerfs>();
+        if (nerfs) nerfs.ApplyActiveNerfs(player);
+
         //Al reaparecer las mascaras de los dos tienen que volver a mirar al jugador nuevo
         UpdateRotators();
     }

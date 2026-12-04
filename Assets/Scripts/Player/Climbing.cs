@@ -81,7 +81,8 @@ public class Climbing : MonoBehaviour
 
     private void WallCheck() 
     {
-        wallFront = Physics.SphereCast(transform.position, speherCastRadius, orientation.forward, out frontWallHit, detectionLenght, wallMask);
+        //QueryTriggerInteraction.Ignore: los triggers (mascaras) contaban como pared y el jugador trepaba por ellas
+        wallFront = Physics.SphereCast(transform.position, speherCastRadius, orientation.forward, out frontWallHit, detectionLenght, wallMask, QueryTriggerInteraction.Ignore);
         wallLookAngle = Vector3.Angle(orientation.forward, -frontWallHit.normal);
 
         bool newWall = frontWallHit.transform != lastWall || Mathf.Abs(Vector3.Angle(lastWallNormal, frontWallHit.normal)) > minWallNormalAngleChange;

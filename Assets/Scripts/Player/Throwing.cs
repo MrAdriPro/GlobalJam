@@ -59,7 +59,7 @@ public class Throwing : MonoBehaviour
         Vector3 forceDirection = attackPoint.transform.forward;
 
         RaycastHit hit;
-        if (Physics.Raycast(attackPoint.position, attackPoint.forward, out hit, 500f)) 
+        if (Physics.Raycast(attackPoint.position, attackPoint.forward, out hit, 500f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) 
         {
             forceDirection = (hit.point - attackPoint.position).normalized;
         }
