@@ -23,6 +23,9 @@ public class PlayerSpawner : MonoBehaviour
     private int lastSpawnPosP1 = -1;
     private int lastSpawnPosP2 = -1;
 
+    private GameObject _player1;
+    private GameObject _player2;
+
 
     private void Start()
     {
@@ -76,33 +79,47 @@ public class PlayerSpawner : MonoBehaviour
         GameObject.FindWithTag("Player2Hand").GetComponent<CanvasGroup>().DOFade(1, 0.5f);
 
 
-        Rotator[] player1Rotators = player1.GetComponentsInChildren<Rotator>();
-        Rotator[] player2Rotators = player2.GetComponentsInChildren<Rotator>();
-
-        for (int i = 0; i < player1Rotators.Length; i++)
-        {
-            player1Rotators[i].SetRotatorTarget(player2);
-        }
-
-        for (int i = 0; i < player2Rotators.Length; i++)
-        {
-            player2Rotators[i].SetRotatorTarget(player1);
-        }
+        UpdateRotators();
     }
 
     public void Spawn(int index)
     {
-        if (index == 0) Instantiate(player1Prefab, RandomPosition(index), Quaternion.identity);
-        else if (index > 0) Instantiate(player2Prefab, RandomPosition(index), Quaternion.identity);
+        SpawnPlayerStart(index);
+        //Al reaparecer las mascaras de los dos tienen que volver a mirar al jugador nuevo
+        UpdateRotators();
+    }
 
+    private void UpdateRotators()
+    {
+        if (_player1 == null || _player2 == null) return;
+
+        SetRotatorsTarget(_player1, _player2);
+        SetRotatorsTarget(_player2, _player1);
+    }
+
+    private void SetRotatorsTarget(GameObject owner, GameObject target)
+    {
+        Rotator[] rotators = owner.GetComponentsInChildren<Rotator>(true);
+        for (int i = 0; i < rotators.Length; i++)
+        {
+            rotators[i].SetRotatorTarget(target);
+        }
     }
 
     public GameObject SpawnPlayerStart(int index)
     {
         GameObject player = null;
 
-        if (index == 0) player = Instantiate(player1Prefab, RandomPosition(index), Quaternion.identity);
-        else if (index > 0) player = Instantiate(player2Prefab, RandomPosition(index), Quaternion.identity);
+        if (index == 0)
+        {
+            player = Instantiate(player1Prefab, RandomPosition(index), Quaternion.identity);
+            _player1 = player;
+        }
+        else if (index > 0)
+        {
+            player = Instantiate(player2Prefab, RandomPosition(index), Quaternion.identity);
+            _player2 = player;
+        }
 
         return player;
     }

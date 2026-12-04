@@ -38,8 +38,22 @@ public class BlindnessPowerUp : MonoBehaviour
 
     private void Update()
     {
+        if (healthManager.isDead)
+        {
+            //Si muere siendo invisible se quita el efecto pero el cuerpo sigue oculto
+            if (isBlind)
+            {
+                StopBlind();
+                playerRenderer.enabled = false;
+            }
+            SetCharge(0);
+            return;
+        }
+
         if (powerUpManager.powerUpData == null || powerUpManager.powerUpData.type != PowerUpType.Blindness)
         {
+            //Si coge otra mascara mientras es invisible se quedaba invisible para siempre
+            if (isBlind) StopBlind();
             SetCharge(0);
             return;
         }

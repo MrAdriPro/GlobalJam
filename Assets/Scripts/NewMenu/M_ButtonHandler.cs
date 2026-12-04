@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -25,15 +24,17 @@ public class M_ButtonHandler : MonoBehaviour, IPointerEnterHandler, IPointerExit
     private Image childImage = null;
     private MainMenuController mainMenuController;
     private PauseMenu pauseMenu;
+    private bool _initialized;
     //Functions
     private void Start()
     {
         SetStartingSettings();
-        pauseMenu = GameObject.FindAnyObjectByType<PauseMenu>();
     }
 
     public void OnSelect(BaseEventData eventData)
     {
+        //Al pausar se selecciona el boton el mismo frame que se activa, antes de su Start (rt era null)
+        SetStartingSettings();
 
         if (b_Settings.buttonType == ButtonType.MenuButton)
         {
@@ -87,6 +88,7 @@ public class M_ButtonHandler : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void SetSelectManual() 
     {
+        SetStartingSettings();
         if (b_Settings.buttonType == ButtonType.MenuButton)
         {
             Vector2 pos = rt.anchoredPosition;
@@ -133,6 +135,7 @@ public class M_ButtonHandler : MonoBehaviour, IPointerEnterHandler, IPointerExit
 
     public void OnDeselect(BaseEventData eventData)
     {
+        SetStartingSettings();
         if (mainMenuController)
         {
             mainMenuController.SetCurrentToggle(null);
@@ -156,7 +159,11 @@ public class M_ButtonHandler : MonoBehaviour, IPointerEnterHandler, IPointerExit
     /// </summary>
     private void SetStartingSettings() 
     {
+        if (_initialized) return;
+        _initialized = true;
+
         mainMenuController = GameObject.FindAnyObjectByType<MainMenuController>();
+        pauseMenu = GameObject.FindAnyObjectByType<PauseMenu>();
 
         rt = GetComponent<RectTransform>();
 

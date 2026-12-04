@@ -31,9 +31,14 @@ public class HealthManager : MonoBehaviour
     [Header("masks")]
     public SpriteRenderer[] masks;
 
+    private LeaderboardManager _leaderboard;
+    private PlayerSpawner _spawner;
+
     private void Awake()
     {
         currentHealth = maxHealth;
+        _leaderboard = FindAnyObjectByType<LeaderboardManager>();
+        _spawner = FindAnyObjectByType<PlayerSpawner>();
         playerInput = GetComponent<PlayerInput>();
         playerDeadCanvas.alpha = 0f;
         timer = time;
@@ -44,13 +49,13 @@ public class HealthManager : MonoBehaviour
     {
         if (isDead) 
         {
-            if (playerInput.JumpButtonDown && !GameObject.FindAnyObjectByType<LeaderboardManager>().endGame)
+            if (playerInput.JumpButtonDown && !_leaderboard.endGame)
             {
                 playerDeadCanvas.alpha = 0f;
-                GameObject.FindAnyObjectByType<PlayerSpawner>().Spawn(playerIndex);
+                _spawner.Spawn(playerIndex);
                 Destroy(gameObject);
             }
-            else if(GameObject.FindAnyObjectByType<LeaderboardManager>().endGame)
+            else if(_leaderboard.endGame)
             {
                 playerDeadCanvas.alpha = 0f;
 
@@ -73,8 +78,12 @@ public class HealthManager : MonoBehaviour
     {
         if (isDead) return;
 
-        didDamage = _didDamage;
-        timer = time;
+        //Solo se marca si el golpe viene del otro jugador, asi si te empuja a la lava en los 5 seg siguientes la kill sigue contando
+        if (_didDamage)
+        {
+            didDamage = true;
+            timer = time;
+        }
 
         currentHealth -= amount;
         GameObject particle = Instantiate(bloodVfx, transform.position, Quaternion.identity);
@@ -108,23 +117,20 @@ public class HealthManager : MonoBehaviour
 
     public void Die(bool active = true)
     {
-        LeaderboardManager lm = GameObject.FindAnyObjectByType<LeaderboardManager>();
+        if (isDead) return;
 
-        if (didDamage) 
+        //Die(false) se usa al acabar la partida para congelar al ganador, eso no cuenta como muerte
+        if (active)
         {
-            if (playerIndex == 0)
+            if (didDamage)
             {
-                lm.player2Kills++;
-
+                if (playerIndex == 0) _leaderboard.player2Kills++;
+                else _leaderboard.player1Kills++;
             }
-            else
-            {
-                lm.player2Deads++;
 
-            }
+            if (playerIndex == 0) _leaderboard.player1Deads++;
+            else _leaderboard.player2Deads++;
         }
-        if (playerIndex == 0)lm.player1Deads++;
-        else  lm.player2Deads++; 
 
         
 
@@ -155,8 +161,6 @@ public class HealthManager : MonoBehaviour
         GameObject particle = Instantiate(deadBloodVfx, transform.position, Quaternion.identity);
         Destroy(particle, 8);
         playerRenderer.enabled = false;
-        Transform cam = GetComponentsInChildren<Transform>()[1];
-
         //cam.transform.DOMoveZ(-25, 2);
     }
 

@@ -47,21 +47,6 @@ public class PlayerInput : MonoBehaviour
                 ReadJoystickInput(2);
                 break;
         }
-
-        string[] joystickNames = Input.GetJoystickNames();
-
-        // Muestra todos los mandos conectados
-        for (int i = 0; i < joystickNames.Length; i++)
-        {
-            Debug.Log($"Joystick {i + 1}: {joystickNames[i]}");
-            // Ej: "Xbox Wireless Controller", "Wireless Controller", "PLAYSTATION(R)3 Controller"
-        }
-
-        // ¿Hay al menos 1 mando?
-        if (joystickNames.Length > 0)
-        {
-            Debug.Log($"Mando activo: {joystickNames[0]} (Joystick 1)");
-        }
     }
 
     void ReadKeyboardMouseInput()
@@ -117,39 +102,25 @@ public class PlayerInput : MonoBehaviour
 
     void ReadJoystickInput(int joystickNumber)
     {
-        string prefix = $"Joystick{joystickNumber}_";
-
-        // Movimiento (GetAxisRaw para respuesta instantánea)
-        if (!invertAllControllers)
+        //Joystick1 = primer mando conectado, Joystick2 = segundo
+        UnityEngine.InputSystem.Gamepad pad = GamepadInput.Get(joystickNumber - 1);
+        if (pad == null)
         {
-            horizontalInput = Input.GetAxis(prefix + "Horizontal Controller");
-            verticalInput = Input.GetAxis(prefix + "Vertical Controller");
-        }
-        else
-        {
-            horizontalInput = -Input.GetAxis(prefix + "Horizontal Controller");
-            verticalInput = -Input.GetAxis(prefix + "Vertical Controller");
+            ClearInput();
+            return;
         }
 
-
-        if (!invertAllControllers)
+        Vector2 move = pad.leftStick.ReadValue();
+        Vector2 look = pad.rightStick.ReadValue();
+        if (invertAllControllers)
         {
-            // Cámara (stick derecho)
-            LookInput = new Vector2(
-                Input.GetAxis(prefix + "Joystick X"),
-                Input.GetAxis(prefix + "Joystick Y")
-            );
+            move = -move;
+            look = -look;
         }
-        else
-        {
-            // Cámara (stick derecho)
-            LookInput = new Vector2(
-                
-                -Input.GetAxis(prefix + "Joystick X"),
-                -Input.GetAxis(prefix + "Joystick Y")
 
-            );
-        }
+        horizontalInput = move.x;
+        verticalInput = move.y;
+        LookInput = look;
 
 
         // Aplicar deadzone
@@ -157,25 +128,42 @@ public class PlayerInput : MonoBehaviour
         if (Mathf.Abs(verticalInput) < 0.2f) verticalInput = 0f;
         if (LookInput.magnitude < 0.2f) LookInput = Vector2.zero;
 
-        // Botones del mando
-        int offset = (joystickNumber - 1) * 20;
-
-        JumpButton = Input.GetButton(prefix + "Jump Controller");
-        JumpButtonDown = Input.GetButtonDown(prefix + "Jump Controller");
-        CrouchButton = Input.GetButton(prefix + "Crouch Controller");
-        CrouchButtonDown = Input.GetButtonDown(prefix + "Crouch Controller");
-        CrouchButtonUp = Input.GetButtonUp(prefix + "Crouch Controller");
-        RunButton = Input.GetButton(prefix + "Run Controller");
-        float trigger = Input.GetAxis(prefix + "Fire1");
-        Throw = trigger > 0.1;
-        float trigger2 = Input.GetAxis(prefix + "Fire2");
-        Ability = trigger2 > 0.1;
-        AbilityStay = trigger2 > 0.1f;
-        //EasterEgg = Input.GetButtonDown(prefix + "Fire3");
+        //Botones del mando (A saltar, LB agacharse, RB correr, RT disparar, LT habilidad)
+        JumpButton = pad.buttonSouth.isPressed;
+        JumpButtonDown = pad.buttonSouth.wasPressedThisFrame;
+        CrouchButton = pad.leftShoulder.isPressed;
+        CrouchButtonDown = pad.leftShoulder.wasPressedThisFrame;
+        CrouchButtonUp = pad.leftShoulder.wasReleasedThisFrame;
+        RunButton = pad.rightShoulder.isPressed;
+        Throw = pad.rightTrigger.ReadValue() > 0.1f;
+        Ability = pad.leftTrigger.ReadValue() > 0.1f;
+        AbilityStay = Ability;
+        EasterEgg = false;
 
         UpwardsRunKey = RunButton;
         DownwardsRunKey = CrouchButton;
         ForwardKey = verticalInput > 0.5f;
+    }
+
+    //Si el mando se desconecta el jugador se queda quieto en vez de mantener el ultimo input
+    private void ClearInput()
+    {
+        horizontalInput = 0f;
+        verticalInput = 0f;
+        LookInput = Vector2.zero;
+        JumpButton = false;
+        JumpButtonDown = false;
+        CrouchButton = false;
+        CrouchButtonDown = false;
+        CrouchButtonUp = false;
+        RunButton = false;
+        Throw = false;
+        Ability = false;
+        AbilityStay = false;
+        EasterEgg = false;
+        UpwardsRunKey = false;
+        DownwardsRunKey = false;
+        ForwardKey = false;
     }
 
     public void SetInputDevice(InputDevice device)

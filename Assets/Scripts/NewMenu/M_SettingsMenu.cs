@@ -24,6 +24,9 @@ public class M_SettingsMenu : MonoBehaviour
     public Slider joystick1SensSlider;
     public Slider joystick2SensSlider;
 
+    //static para que solo se ponga al maximo la primera vez que se abre el juego y no al cambiar de escena
+    private static bool _sensInitialized;
+
     //Functions
 
     private void Start()
@@ -40,6 +43,15 @@ public class M_SettingsMenu : MonoBehaviour
 
                 float musicLinear = Mathf.Pow(10f, data.music / 20f);
                 musicSlider.value = musicLinear;
+
+                //Sensibilidad al maximo por defecto, luego se respeta lo que elija el jugador
+                if (!_sensInitialized)
+                {
+                    _sensInitialized = true;
+                    data.mouseSens = (int)mouseSensSlider.maxValue;
+                    data.joystick1Sens = (int)joystick1SensSlider.maxValue;
+                    data.joystick2Sens = (int)joystick2SensSlider.maxValue;
+                }
 
                 mouseSensSlider.value = data.mouseSens;
                 joystick1SensSlider.value = data.joystick1Sens;

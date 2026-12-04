@@ -58,12 +58,7 @@ public class PauseMenu : MonoBehaviour
                 GameObject p = pauseMenu.GetComponentInChildren<Button>().gameObject;
                 eventSystem.SetSelectedGameObject(p);
                 p.GetComponent<M_ButtonHandler>().SetSelectManual();
-                GameObject.FindWithTag("Player1Hand").GetComponent<CanvasGroup>().DOFade(0.3f, 0.2f);
-                try
-                {
-                    GameObject.FindWithTag("Player2Hand").GetComponent<CanvasGroup>().DOFade(0.3f, 0.2f);
-                }
-                catch (Exception ex) { }
+                FadeHands(0.3f);
 
             }
             else
@@ -75,13 +70,7 @@ public class PauseMenu : MonoBehaviour
                 pauseMenu.DOFade(0, 0.3f);
                 musicSource.clip = battleClip;
                 musicSource.Play();
-                GameObject.FindWithTag("Player1Hand").GetComponent<CanvasGroup>().DOFade(1f, 0.2f);
-
-                try
-                {
-                    GameObject.FindWithTag("Player2Hand").GetComponent<CanvasGroup>().DOFade(1f, 0.2f);
-                }
-                catch (Exception ex) { }
+                FadeHands(1f);
             }
         }
     }
@@ -118,12 +107,23 @@ public class PauseMenu : MonoBehaviour
         pauseMenu.DOFade(0, 0.3f);
         musicSource.clip = battleClip;
         musicSource.Play();
-        GameObject.FindWithTag("Player1Hand").GetComponent<CanvasGroup>().DOFade(1, 0.2f);
-        try
-        {
-            GameObject.FindWithTag("Player2Hand").GetComponent<CanvasGroup>().DOFade(1, 0.2f);
-        }
-        catch (Exception ex) { }
+        FadeHands(1f);
+    }
+
+    //Las manos se desactivan al morir, asi que pueden no existir (antes daba NullReference al pausar estando muerto)
+    private void FadeHands(float alpha)
+    {
+        FadeHand("Player1Hand", alpha);
+        FadeHand("Player2Hand", alpha);
+    }
+
+    private void FadeHand(string tag, float alpha)
+    {
+        GameObject hand = GameObject.FindWithTag(tag);
+        if (hand == null) return;
+
+        CanvasGroup canvasGroup = hand.GetComponent<CanvasGroup>();
+        if (canvasGroup != null) canvasGroup.DOFade(alpha, 0.2f);
     }
 
     IEnumerator RestartTextAnimtion()

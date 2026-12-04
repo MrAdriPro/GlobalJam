@@ -23,7 +23,7 @@ public class M_ArrowController : MonoBehaviour, ISelectHandler, IDeselectHandler
 
             if (isMenu) 
             {
-                horizontal = Input.GetAxisRaw("Horizontal") + Input.GetAxisRaw("Joystick1_Horizontal Controller") + Input.GetAxisRaw("Joystick2_Horizontal Controller");
+                horizontal = Input.GetAxisRaw("Horizontal") + GamepadInput.Horizontal(0) + GamepadInput.Horizontal(1);
 
             }
 
@@ -36,23 +36,20 @@ public class M_ArrowController : MonoBehaviour, ISelectHandler, IDeselectHandler
                 {
                     PlayerInputSelector otherPlayerInputSelector = player.GetComponentInChildren<PlayerInputSelector>();
 
-                    string[] joystickNames = Input.GetJoystickNames();
-
-
                     if ((int)otherPlayerInputSelector.inputDevice == 0)
                     {
-                        horizontal = Input.GetAxisRaw("Joystick1_Horizontal Controller") + Input.GetAxisRaw("Joystick2_Horizontal Controller");
+                        horizontal = GamepadInput.Horizontal(0) + GamepadInput.Horizontal(1);
 
-                        if (Input.GetButtonDown("Joystick2_Submit"))
+                        if (GamepadInput.SubmitDown(1))
                         {
-                            if (joystickNames.Length > 1)
+                            if (GamepadInput.Count > 1)
                             {
 
                                 if (GetComponent<Button>())
                                     GetComponent<Button>().onClick?.Invoke();
                             }
                         }
-                        if (Input.GetButtonDown("Joystick1_Submit"))
+                        if (GamepadInput.SubmitDown(0) || Input.GetKeyDown(KeyCode.Return))
                         {
                             if (GetComponent<Button>())
                                 GetComponent<Button>().onClick?.Invoke();
@@ -60,11 +57,11 @@ public class M_ArrowController : MonoBehaviour, ISelectHandler, IDeselectHandler
                     }
                     else if ((int)otherPlayerInputSelector.inputDevice == 1)
                     {
-                        horizontal = Input.GetAxisRaw("Horizontal") + Input.GetAxisRaw("Joystick2_Horizontal Controller");
+                        horizontal = Input.GetAxisRaw("Horizontal") + GamepadInput.Horizontal(1);
 
-                        if (Input.GetButtonDown("Joystick2_Submit"))
+                        if (GamepadInput.SubmitDown(1))
                         {
-                            if (joystickNames.Length > 1)
+                            if (GamepadInput.Count > 1)
                             {
 
                                 if (GetComponent<Button>())
@@ -80,8 +77,8 @@ public class M_ArrowController : MonoBehaviour, ISelectHandler, IDeselectHandler
                     }
                     else if ((int)otherPlayerInputSelector.inputDevice == 2)
                     {
-                        horizontal = Input.GetAxisRaw("Horizontal") + Input.GetAxisRaw("Joystick1_Horizontal Controller");
-                        if ((Input.GetButtonDown("Joystick1_Submit") || Input.GetButtonDown("Submit")))
+                        horizontal = Input.GetAxisRaw("Horizontal") + GamepadInput.Horizontal(0);
+                        if ((GamepadInput.SubmitDown(0) || Input.GetButtonDown("Submit") || Input.GetKeyDown(KeyCode.Return)))
                         {
                             if (GetComponent<Button>())
                                 GetComponent<Button>().onClick?.Invoke();
@@ -90,8 +87,8 @@ public class M_ArrowController : MonoBehaviour, ISelectHandler, IDeselectHandler
                 }
                 else
                 {
-                    horizontal = Input.GetAxisRaw("Horizontal") + Input.GetAxisRaw("Joystick2_Horizontal Controller") + Input.GetAxisRaw("Joystick1_Horizontal Controller");
-                    if ((Input.GetButtonDown("Joystick1_Submit") || Input.GetButtonDown("Joystick2_Submit") || Input.GetButtonDown("Submit")) && GetComponent<Button>())
+                    horizontal = Input.GetAxisRaw("Horizontal") + GamepadInput.Horizontal(0) + GamepadInput.Horizontal(1);
+                    if ((GamepadInput.SubmitDown(0) || GamepadInput.SubmitDown(1) || Input.GetButtonDown("Submit") || Input.GetKeyDown(KeyCode.Return)) && GetComponent<Button>())
                     {
                         GetComponent<Button>().onClick?.Invoke();
                     }

@@ -41,14 +41,7 @@ public class PlayerInputSelector : MonoBehaviour
 
         else inputSelectorPanel.DOFade(1, 1f);
 
-        string[] c = new string[Input.GetJoystickNames().Length + 1];
-        string[] j = Input.GetJoystickNames();
-        c[0] = "Teclado y raton";
-        for (int i = 0; i < j.Length; i++)
-        {
-            c[i + 1] = j[i];
-        }
-        controllers = c;
+        BuildControllerList();
 
         if (controllers.Length > 1) 
         {
@@ -95,14 +88,20 @@ public class PlayerInputSelector : MonoBehaviour
             inputSelectorPanel.alpha = 0;
         }
 
-        string[] c = new string[Input.GetJoystickNames().Length + 1];
-        string[] j = Input.GetJoystickNames();
-        c[0] = "Teclado y raton";
-        for (int i = 0; i < j.Length; i++)
+        //Solo se rehace la lista cuando se conecta o desconecta un mando
+        if (controllers == null || controllers.Length != GamepadInput.Count + 1)
+            BuildControllerList();
+    }
+
+    //Opcion 0 = teclado, opcion 1 = primer mando (Joystick1), opcion 2 = segundo mando (Joystick2)
+    private void BuildControllerList()
+    {
+        controllers = new string[GamepadInput.Count + 1];
+        controllers[0] = "Teclado y raton";
+        for (int i = 0; i < GamepadInput.Count; i++)
         {
-            c[i + 1] = j[i];
+            controllers[i + 1] = GamepadInput.GetName(i);
         }
-        controllers = c;
     }
 
     public void ChangeSelector(int index) 

@@ -50,7 +50,7 @@ public class MainMenuController : MonoBehaviour
             if (currentMenu == Menus.DisplayMenu) currentMenu = ChangeMenu(Menus.OptionsMenu);
             if (currentMenu == Menus.AudioMenu) currentMenu = ChangeMenu(Menus.OptionsMenu);
         }
-        else if (Input.GetButtonDown("Submit") || Input.GetButtonDown("Joystick1_Submit") || Input.GetButtonDown("Joystick2_Submit")) 
+        else if (Input.GetButtonDown("Submit") || GamepadInput.SubmitDown(0) || GamepadInput.SubmitDown(1) || Input.GetKeyDown(KeyCode.Return)) 
         {
             if (currentToggle) 
             {

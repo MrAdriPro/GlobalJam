@@ -37,26 +37,22 @@ public class LeaderboardManager : MonoBehaviour
 
     private void Update()
     {
-        try
+        //Busca los paneles finales sin lanzar excepciones cada frame mientras no existan
+        if (!player1End || !player2End)
         {
-            if (!player1End)
-            {
-                player1End = GameObject.FindGameObjectWithTag("Player1End").GetComponent<CanvasGroup>();
-                return;
-            }
-            if (!player2End)
-            {
-                player2End = GameObject.FindGameObjectWithTag("Player2End").GetComponent<CanvasGroup>();
-                return;
-            }
+            GameObject p1End = GameObject.FindGameObjectWithTag("Player1End");
+            GameObject p2End = GameObject.FindGameObjectWithTag("Player2End");
+            if (p1End) player1End = p1End.GetComponent<CanvasGroup>();
+            if (p2End) player2End = p2End.GetComponent<CanvasGroup>();
+            if (!player1End || !player2End) return;
         }
-        catch (Exception ex) { }
 
         player1Text.text = $"Jugador 1: {player1Kills} <color=yellow>A</color> | {player1Deads} <color=red>M</color>.";
         player2Text.text = $"Jugador 2: {player2Kills} <color=yellow>A</color> | {player2Deads} <color=red>M</color>.";
 
 
-        if (endGame && Input.anyKeyDown && canRestartGame) 
+        //Input.anyKeyDown es del Input Manager antiguo y no ve el mando, por eso se mira tambien el mando
+        if (endGame && (Input.anyKeyDown || GamepadInput.AnyButtonDown()) && canRestartGame) 
         {
             ResetGame();
         }
@@ -82,17 +78,17 @@ public class LeaderboardManager : MonoBehaviour
         player2Kills = 0;
         player1Deads = 0;
         player2Deads = 0;
-        PlayerSpawner ps = GameObject.FindAnyObjectByType<PlayerSpawner>();
-
-        ps.Spawn(0);
-        ps.Spawn(1);
-
-        endGame = false;
-
+        //Primero se buscan y destruyen los jugadores viejos, si se spawnean antes el tag puede devolver el nuevo
         HealthManager h1 = GameObject.FindGameObjectWithTag("Player1").GetComponent<HealthManager>();
         HealthManager h2 = GameObject.FindGameObjectWithTag("Player2").GetComponent<HealthManager>();
         Destroy(h1.gameObject);
         Destroy(h2.gameObject);
+
+        PlayerSpawner ps = GameObject.FindAnyObjectByType<PlayerSpawner>();
+        ps.Spawn(0);
+        ps.Spawn(1);
+
+        endGame = false;
 
         flag = false;
         canRestartGame = false;

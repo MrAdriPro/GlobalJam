@@ -2470,7 +2470,7 @@ MonoBehaviour:
   restartTextCanvas: {fileID: 1638503581}
   player1Text: {fileID: 1502281631}
   player2Text: {fileID: 828348226}
-  playerKillsNeeded: 2
+  playerKillsNeeded: 5
   endGame: 0
 --- !u!82 &1656843377
 AudioSource:
